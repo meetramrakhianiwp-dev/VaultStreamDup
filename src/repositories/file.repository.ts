@@ -13,11 +13,12 @@ export interface CreateFileInput {
   uploadedBy: string;
 }
 
-// Records written before Milestone 3 have no status, tags, or updatedAt.
-interface StoredFileRecord extends Omit<IFile, "status" | "tags" | "updatedAt"> {
+// Records written before Milestone 3 have no status, tags, updatedAt or deletedAt.
+interface StoredFileRecord extends Omit<IFile, "status" | "tags" | "updatedAt" | "deletedAt"> {
   status?: FileStatus;
   tags?: string[];
   updatedAt?: string;
+  deletedAt?: string | null;
 }
 
 function toFileRecord(stored: StoredFileRecord): IFile {
@@ -26,6 +27,7 @@ function toFileRecord(stored: StoredFileRecord): IFile {
     status: stored.status ?? "ACTIVE",
     tags: stored.tags ?? [],
     updatedAt: stored.updatedAt ?? stored.createdAt,
+    deletedAt: stored.deletedAt ?? null,
   };
 }
 
@@ -49,6 +51,7 @@ export class FileRepository {
       uploadedBy: input.uploadedBy,
       createdAt: now,
       updatedAt: now,
+      deletedAt: null,
     };
 
     await this.store.update((files) => [...files, createdFile]);
@@ -81,22 +84,5 @@ export class FileRepository {
     );
 
     return updated;
-  }
-
-  async deleteById(id: string): Promise<IFile | undefined> {
-    let deletedFile: IFile | undefined;
-
-    await this.store.update((records) => {
-      const match = records.find((record) => record.id === id);
-
-      if (!match) {
-        return records;
-      }
-
-      deletedFile = toFileRecord(match);
-      return records.filter((record) => record.id !== id);
-    });
-
-    return deletedFile;
   }
 }
