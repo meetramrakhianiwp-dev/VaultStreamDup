@@ -1,4 +1,5 @@
 import { UserRepository } from "../repositories/user.repository";
+import { LogExecution } from "../decorators/log-execution";
 import {
   NotFoundError,
   UnauthorizedError,
@@ -48,6 +49,7 @@ function isUserRole(value: unknown): value is UserRole {
 export class AuthService {
   constructor(private readonly userRepository: UserRepository) {}
 
+  @LogExecution
   async register(input: RegisterInput): Promise<AuthResult> {
     const name = input.name.trim();
     const email = input.email.trim();
@@ -96,6 +98,7 @@ export class AuthService {
     return { user: publicUser, token };
   }
 
+  @LogExecution
   async login(input: LoginInput): Promise<AuthResult> {
     const email = input.email.trim();
 

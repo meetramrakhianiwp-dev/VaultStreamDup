@@ -27,6 +27,8 @@ export interface IFile {
   uploadedBy: string;
   createdAt: string;
   updatedAt: string;
+  // Soft delete: null while the file is live, an ISO timestamp once deleted.
+  deletedAt: string | null;
 }
 
 export type IFileRecord = IFile;

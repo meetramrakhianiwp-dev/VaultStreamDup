@@ -23,9 +23,10 @@ fileRouter.patch(
   express.json(),
   fileController.update,
 );
+// Soft delete: ADMIN can delete any file, EDITOR only files they uploaded (checked in the service).
 fileRouter.delete(
   "/:id",
-  authorizeRoles(UserRole.ADMIN),
+  authorizeRoles(UserRole.ADMIN, UserRole.EDITOR),
   fileController.delete,
 );
 
